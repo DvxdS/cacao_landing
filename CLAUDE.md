@@ -300,4 +300,53 @@ Utiliser les fichiers `avatar1`, `avatar2`, `avatar3` de `public/media/` (vérif
 - Mobile : désactiver le scale-on-scroll vidéo et les SplitText complexes en dessous de 768px (fades simples à la place) ; Lenis reste actif mais léger.
 - `npm run build` sans erreur ; relire la console (zéro warning GSAP/React).
 
+# Part 7 — Data Page (simple dataspace consumer demo)
+
+## Goal
+Add a single, simple `/data` page that **pulls data from an external API** and visualizes it, with **mock data as an automatic fallback** if the API is unavailable or returns nothing. This proves the dataspace consumer flow: once you have the access config (API URL + token), you can pull the data and exploit it (KPIs, charts, table).
+
+Keep it minimal. This is a demo, not a platform.
+
+## Step 0 — Analyze first
+Before writing anything, read the project: routing approach, where pages live, Tailwind setup, naming conventions, and the brand palette (Nimba Green `#2D5F3F`, Gold `#D4AF37`). Follow the existing conventions exactly. Report any deviation.
+
+## What to build
+1. **Route + page**: add a `/data` route and a `DataPage`, wired into the existing router and navigation like the other pages.
+2. **Data fetching**:
+   - Read the API URL and token from env vars: `VITE_DATA_API_URL` and `VITE_DATA_API_TOKEN`.
+   - On mount, fetch the API once. Send `Authorization: bearer <token>` if the token exists. The current partner (Mahoufarm) also requires headers `x-profile-type: coop` and `x-profile-id: 26` — include them.
+   - Handle the response shape `{ items: [...] }` or a bare array `[...]`.
+   - If the URL is missing, the request fails, or the result is empty → **fall back to a small inline mock dataset**. Default to mock so a fresh clone runs with zero config.
+   - Show a small status badge: green “Live API” when real data loaded, amber “Demo data” when on fallback.
+3. **Visualization** (keep to these, responsive on mobile and desktop):
+   - 3 **KPI cards** (e.g. average price, top producer, number of data points).
+   - 1 **line chart** — price evolution over time.
+   - 1 **bar chart** — production by country.
+   - 1 **simple table** of the raw rows.
+4. **Mock dataset**: a tiny inline object with a cocoa price series (monthly USD/kg) and production by country (Côte d'Ivoire, Ghana, Indonesia, Ecuador, Cameroon — illustrative values). Comment that the values are illustrative.
+
+## Constraints (keep it simple)
+- **Charts**: use **Recharts** (the only new dependency). `npm i recharts`.
+- **No** Redux, React Query/SWR, or any table library. Plain `useState` / `useEffect`.
+- Prefer **one file** for the page (small helper components like KpiCard/Card can live in the same file). Split only if it clearly helps.
+- CSV/Excel export: skip unless trivial to add later.
+- Strict TypeScript; `any` allowed only at the single point where the raw API response is mapped to the chart shape, with a comment.
+
+## API → chart mapping
+Map the API rows to the chart shape in **one place**, clearly commented, so the field names are easy to change once the real response is known:
+- price series → `{ date, price }[]`
+- production → `{ country, tonnes }[]`
+Keep using mock values for any series the API doesn’t provide yet. Do not hardcode partner-specific field names elsewhere.
+
+## Env
+Add to `.env.example` (and `.gitignore` the real `.env`):
+```
+VITE_DATA_API_URL=
+VITE_DATA_API_TOKEN=
+```
+Leaving them empty must make the page run entirely on mock data.
+
+## Definition of done
+`/data` renders 3 KPIs + line chart + bar chart + table, responsive, with a Live/Demo badge, following existing COOPACAS conventions, no console errors. Works out of the box on mock; switches to live data when the env vars point at a working endpoint.
+
 ✅ Critère final : l'expérience donne une impression de continuité totale — fonds qui glissent, textes qui se révèlent, vidéo qui s'ouvre — tout en restant institutionnelle. Le test : un directeur de coopérative doit penser « c'est du très haut niveau », jamais « c'est un site qui bouge beaucoup ».

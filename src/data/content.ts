@@ -26,6 +26,38 @@ export const nav = {
     { label: 'Contact', href: '#contact' },
   ],
   cta: { label: 'Nous contacter', href: '#contact' },
+  dataLink: { label: 'Données', href: '/data' },
+} as const;
+
+export const dataPage = {
+  eyebrow: 'Espace données',
+  title: 'Le marché du cacao, en données',
+  intro:
+    'Suivi des prix et de la production, alimenté en temps réel par notre espace de données. Démonstration du flux : une fois l’accès configuré, la donnée est tirée puis exploitée — indicateurs, graphiques, table.',
+  badge: {
+    live: 'Données en direct',
+    demo: 'Données de démonstration',
+  },
+  kpis: {
+    avgPrice: 'Prix moyen',
+    avgPriceUnit: 'USD / kg',
+    topProducer: 'Premier producteur',
+    points: 'Points de données',
+  },
+  charts: {
+    priceTitle: 'Évolution du prix du cacao',
+    priceSubtitle: 'Prix mensuel indicatif (USD / kg)',
+    productionTitle: 'Production par pays',
+    productionSubtitle: 'Volume annuel (milliers de tonnes)',
+  },
+  table: {
+    title: 'Données brutes',
+    subtitle: 'Lignes telles que reçues de la source.',
+    headers: {
+      date: 'Période',
+      price: 'Prix (USD / kg)',
+    },
+  },
 } as const;
 
 export const hero = {
